@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Disco Protoplanetário e Protossol - Formação do Sistema Solar</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body, html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #020205;
+      font-family: 'Inter', sans-serif;
+      color: #ffffff;
+    }
+
+    #space-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    .ui-container {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 2.5rem;
+      pointer-events: none;
+    }
+
+    /* Animação para ocultar textos */
+    .collapsible-text {
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      max-height: 800px;
+      opacity: 1;
+      overflow: hidden;
+    }
+
+    .collapsible-text.collapsed {
+      max-height: 0;
+      opacity: 0;
+      padding: 0 !important;
+      margin: 0 !important;
+      border: none !important;
+    }
+
+    header {
+      pointer-events: auto;
+      max-width: 650px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.35rem 0.8rem;
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      border-radius: 20px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.75rem;
+      letter-spacing: 2px;
+      color: #fbbf24;
+      text-transform: uppercase;
+      backdrop-filter: blur(5px);
+    }
+
+    .toggle-ui-btn {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      color: #fde68a;
+      padding: 0.35rem 0.8rem;
+      border-radius: 20px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.72rem;
+      cursor: pointer;
+      pointer-events: auto;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      backdrop-filter: blur(8px);
+    }
+
+    .toggle-ui-btn:hover {
+      background: rgba(245, 158, 11, 0.25);
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.35);
+    }
+
+    h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 2.5rem;
+      font-weight: 900;
+      line-height: 1.15;
+      background: linear-gradient(135deg, #ffffff 0%, #fde68a 50%, #f59e0b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.8rem;
+    }
+
+    .content-card {
+      pointer-events: auto;
+      background: rgba(10, 10, 20, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(16px);
+      padding: 1.5rem;
+      border-radius: 16px;
+      max-width: 520px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .content-card h2 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.05rem;
+      color: #fde68a;
+      margin-bottom: 0.5rem;
+    }
+
+    .content-card p {
+      font-size: 0.85rem;
+      line-height: 1.55;
+      color: #cbd5e1;
+      margin-bottom: 0.8rem;
+    }
+
+    .control-panel {
+      pointer-events: auto;
+      background: rgba(10, 10, 20, 0.75);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      backdrop-filter: blur(20px);
+      padding: 1.2rem 1.8rem;
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      width: 100%;
+      max-width: 600px;
+      margin: 0 auto;
+      box-shadow: 0 10px 40px rgba(245, 158, 11, 0.15);
+    }
+
+    .control-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.8rem;
+      color: #fde68a;
+    }
+
+    .slider-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    input[type=range] {
+      flex: 1;
+      -webkit-appearance: none;
+      height: 6px;
+      border-radius: 3px;
+      background: #1e293b;
+      outline: none;
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #f59e0b;
+      cursor: pointer;
+      box-shadow: 0 0 12px #f59e0b;
+      transition: transform 0.1s ease;
+    }
+
+    input[type=range]::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+
+    .telemetry {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.8rem;
+      text-align: center;
+      padding-top: 0.5rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .metric-name {
+      font-size: 0.7rem;
+      color: #94a3b8;
+      display: block;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .metric-value {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.85rem;
+      color: #ffffff;
+      margin-top: 0.2rem;
+    }
+
+    .legend-bar {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: #94a3b8;
+      margin-top: 0.3rem;
+    }
+
+    .legend-tag {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .indicator-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="space-canvas"></canvas>
+
+  <div class="ui-container">
+    <header>
+      <div class="header-top">
+        <span class="badge">Capítulo 02</span>
+        <button class="toggle-ui-btn" id="btn-toggle-ui">
+          <span id="ui-icon">👁️</span> <span id="ui-btn-text">Ocultar Texto</span>
+        </button>
+      </div>
+
+      <div class="collapsible-text" id="collapsible-header">
+        <h1>Disco Protoplanetário e Protossol</h1>
+      </div>
+
+      <div class="collapsible-text" id="collapsible-body">
+        <div class="content-card">
+          <h2>Conservação do Momento Angular</h2>
+          <p>
+            À medida que a gravidade puxa a massa para o centro, a velocidade de rotação aumenta para conservar o momento angular (um patinador girando em torno de si mesmo com os braços abertos tem uma velocidade menor ao recolher os braços a velocidade aumenta).
+          </p>
+          <h2>O Achatamento em Disco, Por que vira um disco?</h2>
+          <p>
+            Pense em um pizzaiolo girando uma massa no ar: o giro joga as bordas para fora e espalha a massa pelos lados. Na nuvem espacial, a rotação impede que o meio (o equador) despenque para o centro. Como não há nada segurando o topo e a base, a gravidade esmaga essas partes de cima e de baixo livremente, transformando a bola redonda em um <strong>disco protoplanetário</strong>.
+          </p>
+          
+        </div>
+      </div>
+    </header>
+
+    <div class="control-panel">
+      <div class="control-top">
+        <span>COLAPSO GRAVITACIONAL & ROTAÇÃO</span>
+        <span id="progress-indicator">0% (Nuvem Dispersa)</span>
+      </div>
+
+      <div class="slider-wrapper">
+        <input type="range" id="evolution-slider" min="0" max="100" value="0" step="0.5">
+      </div>
+
+      <div class="telemetry">
+        <div>
+          <span class="metric-name">Vel. de Rotação (ω)</span>
+          <span class="metric-value" id="rot-speed">0.05 rad/s</span>
+        </div>
+        <div>
+          <span class="metric-name">Temperatura Central</span>
+          <span class="metric-value" id="core-temp">~20 K</span>
+        </div>
+        
+      </div>
+
+      <div class="legend-bar">
+        <div class="legend-tag"><span class="indicator-dot" style="background: #f59e0b; box-shadow: 0 0 6px #f59e0b;"></span> Centro: Protossol</div>
+        <div class="legend-tag"><span class="indicator-dot" style="background: #e2e8f0;"></span> Rochas (Si, C, F)</div>
+        <div class="legend-tag"><span class="indicator-dot" style="background: #00e5ff;"></span> Gás Volátil (H, He)</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('space-canvas');
+    const ctx = canvas.getContext('2d');
+
+    let width, height;
+    function resize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    // Controle de Ocultar Texto
+    const btnToggleUI = document.getElementById('btn-toggle-ui');
+    const uiIcon = document.getElementById('ui-icon');
+    const uiBtnText = document.getElementById('ui-btn-text');
+    const collapsibleHeader = document.getElementById('collapsible-header');
+    const collapsibleBody = document.getElementById('collapsible-body');
+
+    let isCollapsed = false;
+    btnToggleUI.addEventListener('click', () => {
+      isCollapsed = !isCollapsed;
+      collapsibleHeader.classList.toggle('collapsed', isCollapsed);
+      collapsibleBody.classList.toggle('collapsed', isCollapsed);
+      uiIcon.textContent = isCollapsed ? '👁️‍🗨️' : '👁️';
+      uiBtnText.textContent = isCollapsed ? 'Exibir Texto' : 'Ocultar Texto';
+    });
+
+    const slider = document.getElementById('evolution-slider');
+    const progressText = document.getElementById('progress-indicator');
+    const rotSpeedText = document.getElementById('rot-speed');
+    const coreTempText = document.getElementById('core-temp');
+    const flatRatioText = document.getElementById('flat-ratio');
+
+    const TOTAL_PARTICLES = 2200;
+    const DISK_TILT = 60 * (Math.PI / 180);
+
+    const SPECIES = [
+      { id: 'H',  color: '#00e5ff', type: 'gas', weight: 0.70, coreCompatible: true },
+      { id: 'He', color: '#c084fc', type: 'gas', weight: 0.28, coreCompatible: true },
+      { id: 'Si', color: '#f59e0b', type: 'dust', weight: 0.01, coreCompatible: false },
+      { id: 'C',  color: '#e2e8f0', type: 'dust', weight: 0.01, coreCompatible: false }
+    ];
+
+    class MatterParticle {
+      constructor() {
+        this.baseRadius = 40 + Math.pow(Math.random(), 1.6) * (Math.min(window.innerWidth, window.innerHeight) * 0.48);
+        this.angle = Math.random() * Math.PI * 2;
+        this.baseZ = (Math.random() - 0.5) * (this.baseRadius * 0.85);
+
+        const r = Math.random();
+        if (r < 0.70) this.species = SPECIES[0];
+        else if (r < 0.98) this.species = SPECIES[1];
+        else if (r < 0.99) this.species = SPECIES[2];
+        else this.species = SPECIES[3];
+
+        this.isAccretedToCore = Math.random() < 0.35 && this.species.coreCompatible;
+        this.size = this.species.type === 'gas' ? 1.5 : 2.2;
+        this.speedOffset = (Math.random() * 0.4 + 0.8);
+      }
+
+      render(progress) {
+        let targetRadius;
+        if (this.isAccretedToCore) {
+          targetRadius = this.baseRadius * (1 - progress * 0.92);
+        } else {
+          const thermalZone = this.species.type === 'dust' ? 0.35 : 0.8;
+          targetRadius = this.baseRadius * (1 - progress * 0.45) * (1 - progress * (1 - thermalZone) * 0.4);
+        }
+
+        const rotationFactor = 0.005 + (progress * 0.05 * (300 / Math.max(targetRadius, 25)));
+        this.angle += rotationFactor * this.speedOffset;
+
+        const flattenFactor = 1 - (progress * 0.88);
+        const z = this.baseZ * flattenFactor;
+
+        const x3d = Math.cos(this.angle) * targetRadius;
+        const y3d = Math.sin(this.angle) * targetRadius;
+
+        const xProj = width / 2 + x3d;
+        const yProj = height / 2 + (y3d * Math.cos(DISK_TILT) - z * Math.sin(DISK_TILT));
+
+        ctx.beginPath();
+        ctx.arc(xProj, yProj, this.size, 0, Math.PI * 2);
+
+        const distFromCenter = targetRadius;
+        let alpha = 0.35 + (1 - Math.min(distFromCenter / 300, 1)) * 0.55;
+        ctx.fillStyle = this.species.color;
+        ctx.globalAlpha = Math.min(alpha, 1);
+        ctx.fill();
+      }
+    }
+
+    const particles = Array.from({ length: TOTAL_PARTICLES }, () => new MatterParticle());
+
+    function drawProtostar(progress) {
+      if (progress <= 0.05) return;
+
+      const centerX = width / 2;
+      const centerY = height / 2;
+
+      const coreRadius = 8 + progress * 24;
+      const coreGlow = 20 + progress * 80;
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+
+      const grad = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, coreGlow);
+      grad.addColorStop(0, `rgba(255, 255, 255, ${progress})`);
+      grad.addColorStop(0.3, `rgba(245, 158, 11, ${progress * 0.8})`);
+      grad.addColorStop(1, `rgba(239, 68, 68, 0)`);
+
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, coreGlow, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, coreRadius, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255, 250, 220, ${Math.min(progress * 1.2, 1)})`;
+      ctx.shadowColor = '#fbbf24';
+      ctx.shadowBlur = 25 * progress;
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function updateTelemetry(progress) {
+      progressText.textContent = `${Math.round(progress * 100)}% (${progress < 0.25 ? 'Colapso Inicial' : progress < 0.7 ? 'Formação do Disco' : 'Disco Protoplanetário Ativo'})`;
+      
+      const rot = (0.05 + progress * 0.85).toFixed(2);
+      rotSpeedText.textContent = `${rot} rad/s`;
+
+      const temp = Math.round(20 + Math.pow(progress, 2.5) * 9980);
+      coreTempText.textContent = `${temp.toLocaleString('pt-BR')} K`;
+
+      if (progress < 0.2) flatRatioText.textContent = 'Esférico (1:1)';
+      else if (progress < 0.6) flatRatioText.textContent = 'Elipsoidal (3:1)';
+      else flatRatioText.textContent = 'Disco Plano (12:1)';
+    }
+
+    function renderLoop() {
+      ctx.fillStyle = 'rgba(2, 2, 5, 0.28)';
+      ctx.fillRect(0, 0, width, height);
+
+      const progress = parseFloat(slider.value) / 100;
+
+      drawProtostar(progress);
+
+      for (let i = 0; i < particles.length; i++) {
+        particles[i].render(progress);
+      }
+
+      ctx.globalAlpha = 1.0;
+      requestAnimationFrame(renderLoop);
+    }
+
+    slider.addEventListener('input', () => {
+      const progress = parseFloat(slider.value) / 100;
+      updateTelemetry(progress);
+    });
+
+    renderLoop();
+  </script>
+</body>
+</html>
